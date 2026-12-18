@@ -43,7 +43,15 @@ object N {
     val GLASS = 0x9E16191F.toInt(); val HAIR = 0x14FFFFFF; val SEL = 0x29FFFFFF; val FILL = 0x24FFFFFF
 }
 
-internal fun Context.px(v: Int): Int = (v * resources.displayMetrics.widthPixels / 1920f).toInt()
+internal fun Context.px(v: Int): Int {
+    // Native portrait layout uses a 1080-unit design grid; landscape/TV keeps the
+    // original 1920-unit grid. This prevents mobile text, cards and touch targets
+    // from being scaled down to desktop-thumbnail size.
+    val dm = resources.displayMetrics
+    val portrait = dm.heightPixels >= dm.widthPixels
+    val designWidth = if (portrait) 1080f else 1920f
+    return (v * dm.widthPixels / designWidth).toInt().coerceAtLeast(if (v > 0) 1 else 0)
+}
 
 internal fun Context.txt(s: CharSequence, size: Int, color: Int = N.TEXT, weight: Int = 400, mono: Boolean = false, tag: String? = null) =
     TextView(this).apply {
